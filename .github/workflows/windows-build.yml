@@ -11,10 +11,14 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
-          python-version: "3.12"
+          python-version: '3.12'
       - name: Configure
         run: cmake -S . -B build -A x64
       - name: Build
         run: cmake --build build --config Release
+      - name: Compile both Shader Model 5.0 entry points
+        run: ctest --test-dir build -C Release -R warp-shader-compile --output-on-failure
       - name: CPU reference tests
-        run: python tests/reference_mapping.py
+        run: |
+          python tests/reference_mapping.py
+          python tests/scatter_resolve_reference.py
